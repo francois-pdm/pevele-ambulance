@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pevele Ambulance – Flotte & Matériel</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#0b1623;--bg1:#111f33;--bg2:#172640;--bg3:#1e2f4d;--bg4:#243659;
+  --acc:#4f8ef7;--acc2:#3a75e0;--acc-bg:rgba(79,142,247,0.12);
+  --green:#22c55e;--green-bg:rgba(34,197,94,0.12);
+  --orange:#f97316;--orange-bg:rgba(249,115,22,0.12);
+  --red:#ef4444;--red-bg:rgba(239,68,68,0.12);
+  --t1:#f0f4ff;--t2:#8aa3c8;--t3:#4d6a8c;
+  --bdr:rgba(255,255,255,0.07);--bdr2:rgba(255,255,255,0.13);
+  --r:12px;--rsm:8px;
+}
+body{font-family:system-ui,sans-serif;background:var(--bg0);color:var(--t1);font-size:14px;height:100vh;overflow:hidden;display:flex}
+.sb{width:64px;background:var(--bg1);border-right:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px;transition:width .25s;flex-shrink:0}
+.sb.open{width:210px;align-items:flex-start;padding:12px 8px}
+.sb-logo{width:40px;height:40px;background:var(--acc);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;cursor:pointer;margin-bottom:8px}
+.sb.open .sb-logo{margin:0 0 16px 6px}
+.sb-sec{font-size:10px;font-weight:600;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;padding:8px 10px 4px;display:none}
+.sb.open .sb-sec{display:block}
+.nb{width:44px;height:44px;border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);transition:all .15s;position:relative;flex-shrink:0}
+.sb.open .nb{width:100%;justify-content:flex-start;gap:10px;padding:0 10px;height:38px}
+.nb:hover{background:var(--bg3);color:var(--t1)}
+.nb.active{background:var(--acc);color:#fff}
+.nb i{font-size:19px;flex-shrink:0}
+.nb-lbl{display:none;font-size:13px;font-weight:500;white-space:nowrap}
+.sb.open .nb-lbl{display:block}
+.tip{position:absolute;left:72px;background:var(--bg3);color:var(--t1);font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--bdr2);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .1s;z-index:999}
+.nb:hover .tip{opacity:1}
+.sb.open .tip{display:none}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--bg1);border-bottom:1px solid var(--bdr);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.bc{display:flex;align-items:center;gap:6px;font-size:13px}
+.bc .sep{color:var(--t3)}.bc .cur{font-weight:600}.bc .par{color:var(--t3)}
+.sync{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t3)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--t3)}
+.dot.ok{background:var(--green)}.dot.spin{background:var(--orange);animation:pulse 1s infinite}.dot.err{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.tb-r{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--rsm);border:1px solid var(--bdr2);background:var(--bg3);cursor:pointer;font-size:13px;color:var(--t1);transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--bg4)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-acc{background:var(--acc);border-color:var(--acc);color:#fff}.btn-acc:hover{background:var(--acc2)}
+.btn-red{background:var(--red-bg);border-color:rgba(239,68,68,.3);color:var(--red)}
+.btn-green{background:var(--green-bg);border-color:rgba(34,197,94,.3);color:var(--green)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.content{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:14px}
+.stat-ico{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.stat-lbl{font-size:11px;color:var(--t3);margin-bottom:3px}
+.stat-val{font-size:22px;font-weight:700;line-height:1}
+.stat-sub{font-size:11px;color:var(--t2);margin-top:3px}
+.f-row{display:flex;gap:6px;flex-wrap:wrap}
+.f-btn{padding:5px 13px;border-radius:20px;border:1px solid var(--bdr2);background:transparent;color:var(--t2);font-size:12px;cursor:pointer;transition:all .15s}
+.f-btn:hover{background:var(--bg3);color:var(--t1)}.f-btn.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+.vc{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.vc::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.vc.ok::after{background:var(--green)}.vc.warn::after{background:var(--orange)}.vc.danger::after{background:var(--red)}.vc.mulet::after{background:var(--t3)}
+.vc:hover{border-color:var(--bdr2);background:var(--bg3)}.vc.sel{border-color:var(--acc);background:var(--bg3)}
+.vc-type{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;padding-left:8px}
+.vc-name{font-size:15px;font-weight:700;padding-left:8px}
+.vc-plate{font-size:11px;color:var(--t2);font-family:monospace;padding-left:8px;margin-bottom:10px}
+.vc-foot{display:flex;align-items:center;justify-content:space-between;padding-left:8px}
+.vc-km{font-size:11px;color:var(--t3)}
+.vc-extra{font-size:11px;margin-top:6px;padding-left:8px;color:var(--t3)}
+.pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.pill-g{background:var(--green-bg);color:var(--green)}.pill-o{background:var(--orange-bg);color:var(--orange)}.pill-r{background:var(--red-bg);color:var(--red)}.pill-t{background:rgba(255,255,255,.07);color:var(--t2)}
+.panel{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:18px}
+.panel-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--bdr)}
+.panel-title{font-size:16px;font-weight:700}.panel-sub{font-size:12px;color:var(--t3);margin-top:3px}
+.p2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sec-lbl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.ai{display:flex;gap:8px;padding:8px 10px;border-radius:var(--rsm);margin-bottom:6px;font-size:12px;line-height:1.45;align-items:flex-start}
+.ai-r{background:var(--red-bg);color:#fca5a5}.ai-o{background:var(--orange-bg);color:#fdba74}.ai-g{background:var(--green-bg);color:#86efac}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px}
+.info-row:last-child{border-bottom:none}.info-k{color:var(--t3)}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;min-width:460px}
+.tbl th{font-size:11px;font-weight:600;color:var(--t3);text-align:left;padding:7px 10px;border-bottom:1px solid var(--bdr);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--bdr);font-size:12px;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}.tbl tr:hover td{background:rgba(255,255,255,.025)}.tbl td.muted{color:var(--t3);font-size:11px}
+.sw{position:relative}.sw i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:16px;pointer-events:none}
+.sw input{padding:7px 12px 7px 34px;border-radius:var(--rsm);border:1px solid var(--bdr2);background:var(--bg3);color:var(--t1);font-size:13px;width:210px;outline:none}
+.sw input:focus{border-color:var(--acc)}.sw input::placeholder{color:var(--t3)}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.fg input,.fg select{width:100%;padding:8px 11px;border:1px solid var(--bdr2);border-radius:var(--rsm);background:var(--bg3);color:var(--t1);font-size:13px;outline:none;transition:border .15s}
+.fg input:focus,.fg select:focus{border-color:var(--acc)}.fg select option{background:var(--bg2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);align-items:center;justify-content:center;z-index:500}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;padding:24px;width:480px;max-width:92vw;max-height:88vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.modal-sub{font-size:12px;color:var(--t3);margin-bottom:18px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--bdr)}
+.loader{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;color:var(--t3);font-size:13px}
+.spinner{width:28px;height:28px;border:2px solid var(--bdr2);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--bdr2);border-radius:var(--rsm);padding:10px 16px;font-size:13px;display:flex;align-items:center;gap:8px;z-index:999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}.toast.t-g{border-color:rgba(34,197,94,.4);color:var(--green)}.toast.t-r{border-color:rgba(239,68,68,.4);color:#fca5a5}
+.hidden{display:none!important}
+.divider{height:1px;background:var(--bdr);margin:14px 0}
+</style>
+</head>
+<body>
+
+<aside class="sb" id="sb">
+  <div class="sb-logo" onclick="toggleSb()">🚑</div>
+  <div class="sb-sec">Flotte</div>
+  <div class="nb active" onclick="go('fleet')" id="nb-fleet"><i class="ti ti-car" aria-hidden="true"></i><span class="nb-lbl">Véhicules</span><span class="tip">Véhicules</span></div>
+  <div class="nb" onclick="go('log')" id="nb-log"><i class="ti ti-history" aria-hidden="true"></i><span class="nb-lbl">Journal</span><span class="tip">Journal</span></div>
+  <div class="sb-sec">Matériel</div>
+  <div class="nb" onclick="go('stock')" id="nb-stock"><i class="ti ti-package" aria-hidden="true"></i><span class="nb-lbl">Stock</span><span class="tip">Stock</span></div>
+  <div class="nb" onclick="go('carbu')" id="nb-carbu"><i class="ti ti-gas-station" aria-hidden="true"></i><span class="nb-lbl">Carburant</span><span class="tip">Carburant</span></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="bc"><span class="par">Pevele Ambulance</span><span class="sep">/</span><span class="cur" id="bc">Véhicules</span></div>
+    <div class="tb-r">
+      <div class="sync"><div class="dot" id="sdot"></div><span id="stxt">–</span></div>
+      <button class="btn" onclick="loadAll()"><i class="ti ti-refresh" aria-hidden="true"></i> Actualiser</button>
+    </div>
+  </div>
+
+  <!-- FLEET -->
+  <div class="content" id="pg-fleet">
+    <div id="fleet-loader" class="loader"><div class="spinner"></div>Connexion à Google Sheets…</div>
+    <div id="fleet-body" class="hidden">
+      <div class="stat-row">
+        <div class="stat"><div class="stat-ico" style="background:var(--green-bg)"><i class="ti ti-car" style="color:var(--green)" aria-hidden="true"></i></div><div><div class="stat-lbl">En service</div><div class="stat-val" style="color:var(--green)" id="s-ok">–</div><div class="stat-sub" id="s-ok-sub"></div></div></div>
+        <div class="stat"><div class="stat-ico" style="background:var(--red-bg)"><i class="ti ti-alert-triangle" style="color:var(--red)" aria-hidden="true"></i></div><div><div class="stat-lbl">En panne / entretien</div><div class="stat-val" style="color:var(--red)" id="s-ko">–</div><div class="stat-sub" id="s-ko-sub"></div></div></div>
+        <div class="stat"><div class="stat-ico" style="background:var(--orange-bg)"><i class="ti ti-package" style="color:var(--orange)" aria-hidden="true"></i></div><div><div class="stat-lbl">Alertes stock</div><div class="stat-val" style="color:var(--orange)" id="s-al">–</div><div class="stat-sub">consommables à renouveler</div></div></div>
+      </div>
+      <div class="f-row" id="vf-row"></div>
+      <div class="vgrid" id="vgrid"></div>
+      <div class="panel">
+        <div class="panel-hd">
+          <div><div class="panel-title" id="d-title">Sélectionne un véhicule</div><div class="panel-sub" id="d-sub">Clique sur une carte ci-dessus</div></div>
+          <div style="display:flex;gap:8px" id="d-acts"></div>
+        </div>
+        <div id="d-body"><div style="color:var(--t3);font-size:13px">Aucun véhicule sélectionné.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STOCK -->
+  <div class="content hidden" id="pg-stock">
+    <div id="stock-loader" class="loader"><div class="spinner"></div>Chargement…</div>
+    <div id="stock-body-wrap" class="hidden">
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap">
+          <div class="f-row" id="sk-row"></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="sw"><i class="ti ti-search" aria-hidden="true"></i><input type="text" id="ss" placeholder="Rechercher…" oninput="renderStock()"></div>
+            <button class="btn" id="al-btn" onclick="toggleAlerts()"><i class="ti ti-filter" aria-hidden="true"></i> Alertes</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Désignation</th><th>Rangement</th><th>Requis</th><th>Présent</th><th>Péremption</th><th>Statut</th><th></th></tr></thead>
+            <tbody id="stock-tbl"></tbody>
+          </table>
+        </div>
+        <div id="stock-empty" class="hidden" style="text-align:center;padding:24px;color:var(--t3)">Aucun résultat</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="content hidden" id="pg-log">
+    <div id="log-loader" class="loader"><div class="spinner"></div>Chargement…</div>
+    <div id="log-body-wrap" class="hidden">
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="panel-title">Journal des contrôles</div>
+          <button class="btn btn-acc" onclick="openM('add-log')"><i class="ti ti-plus" aria-hidden="true"></i> Nouveau</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Date</th><th>Véhicule</th><th>Résultat</th><th>Panne</th><th>Par</th><th>Statut</th></tr></thead>
+            <tbody id="log-tbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARBURANT -->
+  <div class="content hidden" id="pg-carbu">
+    <div id="carbu-loader" class="loader"><div class="spinner"></div>Chargement…</div>
+    <div id="carbu-body-wrap" class="hidden">
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="panel-title">Historique carburant</div>
+          <button class="btn btn-acc" onclick="openM('add-fuel')"><i class="ti ti-plus" aria-hidden="true"></i> Saisir un plein</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Date</th><th>Véhicule</th><th>Km</th><th>Litres</th><th>Montant</th><th>Prix/L</th><th>Chauffeur</th></tr></thead>
+            <tbody id="carbu-tbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="m-edit-v" class="modal-bg"><div class="modal">
+  <div class="modal-title"><i class="ti ti-edit" aria-hidden="true"></i> Modifier le véhicule</div>
+  <div class="modal-sub" id="ev-sub"></div>
+  <div class="fg"><label>Statut</label>
+    <select id="ev-statut" onchange="document.getElementById('ev-pw').style.display=this.value==='En panne'?'block':'none'">
+      <option>En service</option><option>En panne</option><option>En entretien</option>
+    </select>
+  </div>
+  <div class="fg" id="ev-pw" style="display:none"><label>Description panne</label><input type="text" id="ev-panne" placeholder="ex: Panne moteur"></div>
+  <div class="g2">
+    <div class="fg"><label>Kilométrage</label><input type="number" id="ev-km"></div>
+    <div class="fg"><label>Prochain CT</label><input type="text" id="ev-ct" placeholder="20/02/2027"></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" onclick="closeM('edit-v')">Annuler</button>
+    <button class="btn btn-acc" id="ev-btn" onclick="saveVehicle()"><i class="ti ti-check" aria-hidden="true"></i> Enregistrer dans Sheets</button>
+  </div>
+</div></div>
+
+<div id="m-edit-stock" class="modal-bg"><div class="modal">
+  <div class="modal-title"><i class="ti ti-package" aria-hidden="true"></i> Modifier le consommable</div>
+  <div class="modal-sub" id="es-name"></div>
+  <div class="g2">
+    <div class="fg"><label>Quantité présente</label><input type="number" id="es-q" min="0"></div>
+    <div class="fg"><label>Péremption</label><input type="text" id="es-p" placeholder="15/10/2026"></div>
+  </div>
+  <div class="divider"></div>
+  <button class="btn btn-green" onclick="replaceConsumable()"><i class="ti ti-refresh" aria-hidden="true"></i> Remplacé — remettre au maximum</button>
+  <div class="modal-foot">
+    <button class="btn" onclick="closeM('edit-stock')">Annuler</button>
+    <button class="btn btn-acc" id="es-btn" onclick="saveStock()"><i class="ti ti-check" aria-hidden="true"></i> Enregistrer dans Sheets</button>
+  </div>
+</div></div>
+
+<div id="m-add-log" class="modal-bg"><div class="modal">
+  <div class="modal-title"><i class="ti ti-clipboard-check" aria-hidden="true"></i> Nouveau contrôle</div>
+  <div class="modal-sub">Ajouté dans Log_Controles</div>
+  <div class="g2">
+    <div class="fg"><label>Véhicule</label><select id="log-v"></select></div>
+    <div class="fg"><label>Par</label><input type="text" id="log-par" placeholder="Prénom Nom"></div>
+    <div class="fg"><label>Résultat</label>
+      <select id="log-res" onchange="document.getElementById('log-pw').style.display=this.value==='KO'?'block':'none'">
+        <option>OK</option><option>KO</option>
+      </select>
+    </div>
+  </div>
+  <div class="fg" id="log-pw" style="display:none"><label>Description panne</label><input type="text" id="log-panne" placeholder="Décrivez le problème"></div>
+  <div class="modal-foot">
+    <button class="btn" onclick="closeM('add-log')">Annuler</button>
+    <button class="btn btn-acc" id="log-btn" onclick="saveLog()"><i class="ti ti-send" aria-hidden="true"></i> Enregistrer</button>
+  </div>
+</div></div>
+
+<div id="m-add-fuel" class="modal-bg"><div class="modal">
+  <div class="modal-title"><i class="ti ti-gas-station" aria-hidden="true"></i> Saisir un plein</div>
+  <div class="modal-sub">Ajouté dans Historique_Carburant</div>
+  <div class="g2">
+    <div class="fg"><label>Véhicule</label><select id="fuel-v"></select></div>
+    <div class="fg"><label>Chauffeur</label><input type="text" id="fuel-par" placeholder="Prénom Nom"></div>
+    <div class="fg"><label>Kilométrage</label><input type="number" id="fuel-km"></div>
+    <div class="fg"><label>Litres</label><input type="number" id="fuel-l" oninput="chkF()"></div>
+    <div class="fg"><label>Montant (€)</label><input type="number" id="fuel-m" oninput="chkF()"></div>
+  </div>
+  <div id="fuel-warn" class="hidden ai ai-r"><i class="ti ti-alert-circle" aria-hidden="true"></i> Ratio Prix/L incohérent</div>
+  <div class="modal-foot">
+    <button class="btn" onclick="closeM('add-fuel')">Annuler</button>
+    <button class="btn btn-acc" id="fuel-btn" onclick="saveFuel()"><i class="ti ti-check" aria-hidden="true"></i> Enregistrer</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<script>
+const WH='https://script.google.com/macros/s/AKfycbyc5rPWY6nHmr86Frf1USGzAKva9FD1zrB8aQGHQaDeno-arL8dF7nlIJjXJ_gUadE/exec';
+let fleet=[],stockRaw=[],logRaw=[],carbuRaw=[],selVId=null,curSK=null,alertOnly=false,editStockRow=null;
+
+/* ── SYNC ── */
+function setSync(s,t){
+  document.getElementById('sdot').className='dot '+(s==='ok'?'ok':s==='spin'?'spin':'err');
+  document.getElementById('stxt').textContent=t;
+}
+
+/* ── JSONP (lecture) ── */
+function gs(action){
+  return new Promise((res,rej)=>{
+    const cb='_cb'+Date.now()+Math.random().toString(36).slice(2);
+    const sc=document.createElement('script');
+    const tm=setTimeout(()=>{delete window[cb];sc.remove();rej(new Error('timeout'));},12000);
+    window[cb]=d=>{clearTimeout(tm);delete window[cb];sc.remove();res(d);};
+    sc.onerror=()=>{clearTimeout(tm);delete window[cb];sc.remove();rej(new Error('load'));};
+    sc.src=WH+'?action='+action+'&callback='+cb;
+    document.head.appendChild(sc);
+  });
+}
+
+/* ── FORM POST (écriture, no-cors) ── */
+async function gsPost(body){
+  setSync('spin','Écriture…');
+  try{
+    const f=new FormData();
+    f.append('data',JSON.stringify(body));
+    await fetch(WH,{method:'POST',mode:'no-cors',body:f});
+    await new Promise(r=>setTimeout(r,1500));
+    setSync('ok','Enregistré ✓');
+    return{ok:true};
+  }catch(e){setSync('err','Erreur');toast('Erreur écriture','r');return null;}
+}
+
+/* ── LOAD ── */
+async function loadAll(){await Promise.all([loadFleet(),loadStock(),loadLog(),loadCarbu()]);}
+
+async function load(action,key,loader,bodyEl,render){
+  document.getElementById(loader).classList.remove('hidden');
+  document.getElementById(bodyEl).classList.add('hidden');
+  setSync('spin','Lecture…');
+  try{
+    const d=await gs(action);
+    if(d&&d.ok){
+      if(key==='fleet')fleet=d.data.filter(r=>r.vehicule_id&&r.nom);
+      if(key==='stock')stockRaw=d.data.filter(r=>r.consommable_id);
+      if(key==='log')logRaw=d.data;
+      if(key==='carbu')carbuRaw=d.data;
+      render();
+      setSync('ok','Synchronisé '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
+    }
+  }catch(e){
+    setSync('err','Erreur lecture');
+    toast('Impossible de lire Google Sheets. Ouvre ce fichier HTML dans ton navigateur (hors claude.ai).','r');
+  }
+  document.getElementById(loader).classList.add('hidden');
+  document.getElementById(bodyEl).classList.remove('hidden');
+}
+
+function loadFleet(){return load('read_fleet','fleet','fleet-loader','fleet-body',renderVehicles);}
+function loadStock(){return load('read_stock','stock','stock-loader','stock-body-wrap',()=>{buildStockFilters();renderStock();updateAlertCount();});}
+function loadLog(){return load('read_log','log','log-loader','log-body-wrap',renderLog);}
+function loadCarbu(){return load('read_carburant','carbu','carbu-loader','carbu-body-wrap',renderCarbu);}
+
+/* ── FLEET ── */
+function stClass(v){const s=(v.statut||'').toLowerCase();return s.includes('panne')?'danger':s.includes('entretien')?'warn':'ok';}
+function pillCls(v){const s=(v.statut||'').toLowerCase();return s.includes('panne')?'pill-r':s.includes('entretien')?'pill-o':'pill-g';}
+function fmtKm(n){const x=parseInt(n);return isNaN(x)?'–':x.toLocaleString('fr-FR')+' km';}
+function ctDays(ct){
+  if(!ct)return 9999;
+  let d;
+  if(typeof ct==='string'&&ct.includes('/')){const p=ct.split('/');d=new Date(+p[2],+p[1]-1,+p[0]);}
+  else d=new Date(ct);
+  return Math.round((d-new Date())/(1000*86400));
+}
+
+function renderVehicles(){
+  const roles=[...new Set(fleet.map(v=>v.role).filter(Boolean))];
+  const vfr=document.getElementById('vf-row');
+  vfr.innerHTML=`<button class="f-btn on" onclick="fv('all',this)">Tous (${fleet.length})</button>`;
+  roles.forEach(r=>vfr.innerHTML+=`<button class="f-btn" onclick="fv('${r}',this)">${r} (${fleet.filter(v=>v.role===r).length})</button>`);
+  const grid=document.getElementById('vgrid');grid.innerHTML='';
+  fleet.forEach(v=>{
+    const days=ctDays(v.prochain_ct);
+    const ctTxt=v.prochain_ct?`CT : <span style="color:${days<180?'var(--orange)':'var(--green)'}">${v.prochain_ct}</span>`:'';
+    const alTxt=(v['Alertes Stock']&&String(v['Alertes Stock']).trim())?'<span style="color:var(--orange)">⚠ alertes stock</span>':'';
+    const extra=[ctTxt,alTxt].filter(Boolean).join(' · ');
+    const c=document.createElement('div');
+    c.className=`vc ${stClass(v)}${selVId===v.vehicule_id?' sel':''}`;
+    c.dataset.r=v.role||'';
+    c.innerHTML=`<div class="vc-type">${v.role||''} · ${v.nom||''}</div><div class="vc-name">${v.nom||''}</div><div class="vc-plate">${v.immatriculation||'–'}</div><div class="vc-foot"><span class="pill ${pillCls(v)}">${v.statut||'–'}</span><span class="vc-km">${fmtKm(v.km_actuel)}</span></div>${extra?`<div class="vc-extra">${extra}</div>`:''}`;
+    c.onclick=()=>selectV(v.vehicule_id);
+    grid.appendChild(c);
+  });
+  const ok=fleet.filter(v=>!v.statut||(!v.statut.toLowerCase().includes('panne')&&!v.statut.toLowerCase().includes('entretien'))).length;
+  const ko=fleet.filter(v=>v.statut&&(v.statut.toLowerCase().includes('panne')||v.statut.toLowerCase().includes('entretien'))).length;
+  document.getElementById('s-ok').textContent=ok;
+  document.getElementById('s-ko').textContent=ko;
+  document.getElementById('s-ko-sub').textContent=fleet.filter(v=>v.statut&&(v.statut.toLowerCase().includes('panne')||v.statut.toLowerCase().includes('entretien'))).map(v=>v.nom).join(' · ')||'Aucun';
+}
+function fv(r,tab){
+  document.querySelectorAll('#vf-row .f-btn').forEach(b=>b.classList.remove('on'));tab.classList.add('on');
+  document.querySelectorAll('.vc').forEach(c=>c.style.display=(r==='all'||c.dataset.r===r)?'':'none');
+}
+function selectV(id){
+  selVId=id;renderVehicles();
+  const v=fleet.find(x=>x.vehicule_id===id);if(!v)return;
+  document.getElementById('d-title').textContent=`${v.nom} · ${v.immatriculation||'–'}`;
+  document.getElementById('d-sub').textContent=`${v.statut||'–'} · ${fmtKm(v.km_actuel)} · CT ${v.prochain_ct||'–'}`;
+  document.getElementById('d-acts').innerHTML=`<button class="btn btn-acc" onclick="openEditV('${id}')"><i class="ti ti-edit" aria-hidden="true"></i> Modifier</button>`;
+  const al=v['Alertes Stock']?String(v['Alertes Stock']).split(',').map(s=>s.trim()).filter(Boolean):[];
+  const days=ctDays(v.prochain_ct);
+  document.getElementById('d-body').innerHTML=`<div class="p2"><div>
+    <div class="sec-lbl">Alertes stock</div>
+    ${al.length?al.map(a=>`<div class="ai ai-o"><i class="ti ti-alert-triangle" aria-hidden="true"></i>${a}</div>`).join(''):'<div class="ai ai-g"><i class="ti ti-check" aria-hidden="true"></i>Aucune alerte</div>'}
+  </div><div>
+    <div class="sec-lbl">Informations</div>
+    <div class="info-row"><span class="info-k">Statut</span><span class="pill ${pillCls(v)}">${v.statut||'–'}</span></div>
+    <div class="info-row"><span class="info-k">Kilométrage</span><span>${fmtKm(v.km_actuel)}</span></div>
+    <div class="info-row"><span class="info-k">Prochain CT</span><span style="color:${days<180?'var(--orange)':'var(--green)'}">${v.prochain_ct||'–'}</span></div>
+    <div class="info-row"><span class="info-k">Immatriculation</span><span style="font-family:monospace">${v.immatriculation||'–'}</span></div>
+  </div></div>`;
+}
+function openEditV(id){
+  const v=fleet.find(x=>x.vehicule_id===id);if(!v)return;
+  document.getElementById('ev-sub').textContent=`${v.nom} · ${v.vehicule_id}`;
+  document.getElementById('ev-statut').value=v.statut||'En service';
+  document.getElementById('ev-km').value=v.km_actuel||'';
+  document.getElementById('ev-ct').value=v.prochain_ct||'';
+  document.getElementById('ev-pw').style.display=(v.statut||'').toLowerCase().includes('panne')?'block':'none';
+  openM('edit-v');
+}
+async function saveVehicle(){
+  const v=fleet.find(x=>x.vehicule_id===selVId);if(!v)return;
+  const btn=document.getElementById('ev-btn');btn.disabled=true;btn.textContent='Enregistrement…';
+  const res=await gsPost({action:'update_vehicle',vehicule_id:v.vehicule_id,statut:document.getElementById('ev-statut').value,km:parseInt(document.getElementById('ev-km').value)||undefined,ct:document.getElementById('ev-ct').value||undefined});
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-check"></i> Enregistrer dans Sheets';
+  if(res&&res.ok){toast(`${v.nom} mis à jour ✓`,'g');closeM('edit-v');await loadFleet();selectV(selVId);}
+}
+
+/* ── STOCK ── */
+function sSt(row){
+  const today=new Date();const d15=new Date();d15.setDate(d15.getDate()+15);const d30=new Date();d30.setDate(d30.getDate()+30);
+  let ps='ok';const p=row.date_peremption;
+  if(p&&p!=='A vérifier'){
+    let pd;if(typeof p==='string'&&p.includes('/')){const pp=p.split('/');pd=new Date(+pp[2],+pp[1]-1,+pp[0]);}else pd=new Date(p);
+    if(!isNaN(pd)){if(pd<=today)ps='exp';else if(pd<=d15)ps='d15';else if(pd<=d30)ps='d30';}
+  }else if(p==='A vérifier')ps='av';
+  const req=parseInt(row.Obligatoire)||null;const qte=parseInt(row.quantite);
+  let qs='ok';if(req&&!isNaN(qte)){if(qte===0)qs='zero';else if(qte<req)qs='low';}
+  return{ps,qs,alert:ps!='ok'||qs!='ok',req,qte:isNaN(qte)?null:qte};
+}
+function buildStockFilters(){
+  const roles=[...new Set(stockRaw.map(r=>r.role).filter(Boolean))];
+  const row=document.getElementById('sk-row');row.innerHTML='';
+  roles.forEach((r,i)=>{
+    const b=document.createElement('button');b.className='f-btn'+(i===0?' on':'');b.textContent=r;
+    b.onclick=()=>{curSK=r;alertOnly=false;document.querySelectorAll('#sk-row .f-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderStock();};
+    row.appendChild(b);
+  });
+  if(roles.length&&!curSK)curSK=roles[0];
+}
+function renderStock(){
+  const q=(document.getElementById('ss').value||'').toLowerCase();
+  const data=stockRaw.filter(r=>r.role===curSK);
+  const tbody=document.getElementById('stock-tbl');tbody.innerHTML='';let cnt=0;
+  data.forEach(row=>{
+    const nm=row.nom_materiel||'';const rg=row.rangement||'';
+    if(q&&!nm.toLowerCase().includes(q)&&!rg.toLowerCase().includes(q))return;
+    const{ps,qs,alert,req,qte}=sSt(row);
+    if(alertOnly&&!alert)return;cnt++;
+    let badge='<span class="pill pill-g">OK</span>';
+    if(ps==='exp')badge='<span class="pill pill-r">Expiré</span>';
+    else if(ps==='d15'||qs==='zero')badge='<span class="pill pill-r">Critique</span>';
+    else if(ps==='d30'||ps==='av'||qs==='low')badge='<span class="pill pill-o">Attention</span>';
+    const qc=qs==='zero'?'style="color:var(--red);font-weight:700"':qs==='low'?'style="color:var(--orange);font-weight:600"':'';
+    tbody.innerHTML+=`<tr><td>${nm}</td><td class="muted">${rg}</td><td style="text-align:center">${req??'–'}</td><td style="text-align:center" ${qc}>${qte??'–'}</td><td>${row.date_peremption||'–'}</td><td>${badge}</td><td><button class="btn btn-sm" onclick="openEditStock('${row.consommable_id}')"><i class="ti ti-edit" aria-hidden="true"></i></button></td></tr>`;
+  });
+  document.getElementById('stock-empty').classList.toggle('hidden',cnt>0);
+}
+function updateAlertCount(){document.getElementById('s-al').textContent=stockRaw.filter(r=>sSt(r).alert).length;}
+function toggleAlerts(){
+  alertOnly=!alertOnly;const b=document.getElementById('al-btn');
+  b.style.background=alertOnly?'var(--orange-bg)':'';b.style.color=alertOnly?'var(--orange)':'';b.style.borderColor=alertOnly?'rgba(249,115,22,.3)':'';
+  renderStock();
+}
+function openEditStock(id){
+  const row=stockRaw.find(r=>r.consommable_id===id);if(!row)return;
+  editStockRow=row;
+  const{req,qte}=sSt(row);
+  document.getElementById('es-name').textContent=`${row.nom_materiel} · ${row.role}`;
+  document.getElementById('es-q').value=qte??'';
+  document.getElementById('es-p').value=row.date_peremption||'';
+  openM('edit-stock');
+}
+async function saveStock(){
+  if(!editStockRow)return;
+  const btn=document.getElementById('es-btn');btn.disabled=true;btn.textContent='Enregistrement…';
+  const res=await gsPost({action:'update_stock',consommable_id:editStockRow.consommable_id,quantite:parseInt(document.getElementById('es-q').value),date_peremption:document.getElementById('es-p').value||undefined});
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-check"></i> Enregistrer dans Sheets';
+  if(res&&res.ok){toast(`${editStockRow.nom_materiel} mis à jour ✓`,'g');closeM('edit-stock');await loadStock();}
+}
+function replaceConsumable(){
+  const{req}=sSt(editStockRow);
+  if(req)document.getElementById('es-q').value=req;
+  const d=new Date();d.setMonth(d.getMonth()+3);
+  document.getElementById('es-p').value=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  toast('Stock remis au max — clique Enregistrer pour sauver','g');
+}
+
+/* ── LOG ── */
+function renderLog(){
+  const sel=document.getElementById('log-v');
+  sel.innerHTML=fleet.map(v=>`<option value="${v.vehicule_id}">${v.vehicule_id} – ${v.nom}</option>`).join('');
+  const tbody=document.getElementById('log-tbl');tbody.innerHTML='';
+  [...logRaw].reverse().forEach(row=>{
+    const ko=(row.controle_matin||'').toUpperCase()==='KO';
+    tbody.innerHTML+=`<tr><td>${row.date||'–'}</td><td>${row.vehicule_id||'–'}</td><td><span class="pill ${ko?'pill-r':'pill-g'}">${row.controle_matin||'–'}</span></td><td>${row.description_panne||'–'}</td><td>${row.par_qui||'–'}</td><td>${row.statut_panne?`<span class="pill pill-r">${row.statut_panne}</span>`:'–'}</td></tr>`;
+  });
+}
+async function saveLog(){
+  const btn=document.getElementById('log-btn');btn.disabled=true;btn.textContent='Enregistrement…';
+  const d=new Date();
+  const res=await gsPost({action:'add_log',date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,vehicule_id:document.getElementById('log-v').value,controle_matin:document.getElementById('log-res').value,description_panne:document.getElementById('log-panne').value,statut_panne:document.getElementById('log-res').value==='KO'?'Active':'',par_qui:document.getElementById('log-par').value});
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-send"></i> Enregistrer';
+  if(res&&res.ok){toast('Contrôle ajouté ✓','g');closeM('add-log');await loadLog();}
+}
+
+/* ── CARBURANT ── */
+function renderCarbu(){
+  document.getElementById('fuel-v').innerHTML=fleet.map(v=>`<option value="${v.vehicule_id}">${v.vehicule_id} – ${v.nom}</option>`).join('');
+  const tbody=document.getElementById('carbu-tbl');tbody.innerHTML='';
+  [...carbuRaw].reverse().forEach(row=>{
+    const l=parseFloat(row.litres),m=parseFloat(row.montant);
+    const ratio=(l&&m)?(m/l).toFixed(2)+' €/L':'–';const warn=l&&m&&(m/l<1.3||m/l>2.5);
+    tbody.innerHTML+=`<tr><td>${row.date||'–'}</td><td>${row.vehicule_id||'–'}</td><td>${row.kilometrage?parseInt(row.kilometrage).toLocaleString('fr-FR'):'–'}</td><td>${l||'–'} L</td><td>${m||'–'} €</td><td style="color:${warn?'var(--red)':'var(--green)'}">${ratio}</td><td>${row.chauffeur||'–'}</td></tr>`;
+  });
+}
+function chkF(){
+  const l=parseFloat(document.getElementById('fuel-l').value),m=parseFloat(document.getElementById('fuel-m').value);
+  document.getElementById('fuel-warn').classList.toggle('hidden',!(l>0&&m>0&&(m/l<1.3||m/l>2.5)));
+}
+async function saveFuel(){
+  const btn=document.getElementById('fuel-btn');btn.disabled=true;btn.textContent='Enregistrement…';
+  const d=new Date();
+  const res=await gsPost({action:'add_carburant',date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,vehicule_id:document.getElementById('fuel-v').value,kilometrage:parseInt(document.getElementById('fuel-km').value)||0,litres:parseFloat(document.getElementById('fuel-l').value)||0,montant:parseFloat(document.getElementById('fuel-m').value)||0,chauffeur:document.getElementById('fuel-par').value});
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-check"></i> Enregistrer';
+  if(res&&res.ok){toast('Plein ajouté ✓','g');closeM('add-fuel');await loadCarbu();}
+}
+
+/* ── NAV / UTILS ── */
+let sbOpen=false;
+function toggleSb(){sbOpen=!sbOpen;document.getElementById('sb').classList.toggle('open',sbOpen);}
+const allP=['fleet','stock','log','carbu'];
+const lbls={fleet:'Véhicules',stock:'Stock matériel',log:'Journal',carbu:'Carburant'};
+function go(p){
+  allP.forEach(k=>document.getElementById('pg-'+k).classList.toggle('hidden',k!==p));
+  document.getElementById('bc').textContent=lbls[p];
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nb-'+p).classList.add('active');
+}
+function openM(id){document.getElementById('m-'+id).classList.add('open');}
+function closeM(id){document.getElementById('m-'+id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function toast(msg,type='g'){
+  const t=document.getElementById('toast'),s=document.getElementById('toast-msg');
+  t.className='toast t-'+type;s.textContent=msg;
+  setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+loadAll();
+</script>
+</body>
+</html>
